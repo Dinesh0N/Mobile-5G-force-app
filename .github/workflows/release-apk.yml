@@ -1,0 +1,138 @@
+name: Build & Release 5G Force APK
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag_name:
+        description: 'Release tag (e.g. v1.0.0). Leave empty to auto-generate.'
+        required: false
+        default: ''
+      release_notes:
+        description: 'Optional release notes'
+        required: false
+        default: '5G Force Quick Settings Tile APK build.'
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-release-apk:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Accept Android SDK licenses
+        run: |
+          if [ -n "$ANDROID_HOME" ] && [ -x "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" ]; then
+            yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+          fi
+
+      - name: Resolve release tag
+        id: tag
+        env:
+          INPUT_TAG: ${{ inputs.tag_name }}
+          REF_TYPE: ${{ github.ref_type }}
+          REF_NAME: ${{ github.ref_name }}
+          RUN_NUMBER: ${{ github.run_number }}
+        run: |
+          if [ "$REF_TYPE" = "tag" ]; then
+            TAG="$REF_NAME"
+          elif [ -n "$INPUT_TAG" ]; then
+            TAG="$INPUT_TAG"
+          else
+            TAG="v1.0.${RUN_NUMBER}"
+          fi
+          # Strip any unsafe characters from tag name
+          SAFE_TAG=$(printf '%s' "$TAG" | tr -cd 'A-Za-z0-9._-')
+          if [ -z "$SAFE_TAG" ]; then
+            SAFE_TAG="v1.0.${RUN_NUMBER}"
+          fi
+          echo "tag_name=$SAFE_TAG" >> "$GITHUB_OUTPUT"
+
+      - name: Build Android APK
+        id: build
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+          TAG_NAME: ${{ steps.tag.outputs.tag_name }}
+        run: |
+          chmod +x ./gradlew
+          mkdir -p release-dist
+
+          if [ -n "$KEYSTORE_BASE64" ] && [ -n "$STORE_PASSWORD" ] && [ -n "$KEY_PASSWORD" ]; then
+            echo "Building signed Release APK..."
+            printf '%s' "$KEYSTORE_BASE64" | base64 -d > my-upload-key.jks
+            ./gradlew :app:assembleRelease
+            APK_SRC="app/build/outputs/apk/release/app-release.apk"
+            APK_NAME="5G-Force-${TAG_NAME}.apk"
+            BUILD_VARIANT="release"
+          else
+            echo "Building signed Debug APK..."
+            if [ -f "debug.keystore.base64" ]; then
+              base64 -d debug.keystore.base64 > debug.keystore
+            elif [ ! -f "debug.keystore" ]; then
+              keytool -genkeypair -v \
+                -keystore debug.keystore \
+                -storepass android \
+                -alias androiddebugkey \
+                -keypass android \
+                -keyalg RSA \
+                -keysize 2048 \
+                -validity 10000 \
+                -dname "CN=Android Debug,O=Android,C=US"
+            fi
+            ./gradlew :app:assembleDebug
+            APK_SRC="app/build/outputs/apk/debug/app-debug.apk"
+            APK_NAME="5G-Force-${TAG_NAME}-debug.apk"
+            BUILD_VARIANT="debug"
+          fi
+
+          cp "$APK_SRC" "release-dist/$APK_NAME"
+          SHA256=$(sha256sum "release-dist/$APK_NAME" | awk '{print $1}')
+
+          echo "apk_path=release-dist/$APK_NAME" >> "$GITHUB_OUTPUT"
+          echo "apk_name=$APK_NAME" >> "$GITHUB_OUTPUT"
+          echo "apk_sha256=$SHA256" >> "$GITHUB_OUTPUT"
+          echo "build_variant=$BUILD_VARIANT" >> "$GITHUB_OUTPUT"
+
+      - name: Upload APK build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: 5G-Force-APK-${{ steps.tag.outputs.tag_name }}
+          path: ${{ steps.build.outputs.apk_path }}
+
+      - name: Publish APK to GitHub Releases
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG_NAME: ${{ steps.tag.outputs.tag_name }}
+          APK_PATH: ${{ steps.build.outputs.apk_path }}
+          APK_NAME: ${{ steps.build.outputs.apk_name }}
+          APK_SHA256: ${{ steps.build.outputs.apk_sha256 }}
+          BUILD_VARIANT: ${{ steps.build.outputs.build_variant }}
+          INPUT_NOTES: ${{ inputs.release_notes }}
+        run: |
+          NOTES="${INPUT_NOTES:-5G Force Quick Settings Tile APK build.}"
+          BODY=$(printf '%s\n\n- **APK:** `%s` (%s build)\n- **SHA-256:** `%s`' "$NOTES" "$APK_NAME" "$BUILD_VARIANT" "$APK_SHA256")
+
+          if gh release view "$TAG_NAME" >/dev/null 2>&1; then
+            gh release upload "$TAG_NAME" "$APK_PATH" --clobber
+          else
+            gh release create "$TAG_NAME" "$APK_PATH" \
+              --title "5G Force $TAG_NAME" \
+              --notes "$BODY"
+          fi
