@@ -1,0 +1,6 @@
+{
+  "name": "5G Force",
+  "description": "Quick Settings tile and diagnostic companion to launch Android Radio Info for instant NR Only and NR/LTE 5G network selection.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

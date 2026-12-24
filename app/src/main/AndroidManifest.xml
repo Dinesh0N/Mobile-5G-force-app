@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <!-- Install-time permission for reading live network transport & bandwidth telemetry -->
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <!-- Optional runtime permission for live TelephonyManager 5G NR / LTE generation inspection -->
+    <uses-permission android:name="android.permission.READ_PHONE_STATE" />
+
+    <!-- Explicit package visibility for probing Android RadioInfo & TestingSettings targets on API 30+ -->
+    <queries>
+        <package android:name="com.android.phone" />
+        <package android:name="com.android.settings" />
+        <intent>
+            <action android:name="android.intent.action.DIAL" />
+            <data android:scheme="tel" />
+        </intent>
+    </queries>
+
+    <application
+        android:allowBackup="true"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        android:fullBackupContent="@xml/backup_rules"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.MyApplication">
+
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:label="@string/app_name"
+            android:launchMode="singleTop"
+            android:theme="@style/Theme.MyApplication">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <!-- Long-pressing the '5G Force' Quick Settings tile opens this activity -->
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE_PREFERENCES" />
+            </intent-filter>
+        </activity>
+
+        <!-- Zero-flicker trampoline that executes RadioInfo intent with OEM fallback handling -->
+        <activity
+            android:name=".radio.RadioInfoLaunchActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:noHistory="true"
+            android:taskAffinity=""
+            android:theme="@style/Theme.FiveGForce.Trampoline" />
+
+        <!-- '5G Force' Android Quick Settings Tile -->
+        <service
+            android:name=".tile.FiveGForceTileService"
+            android:exported="true"
+            android:icon="@drawable/ic_tile_5g"
+            android:label="@string/tile_label_5g_force"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.service.quicksettings.TOGGLEABLE_TILE"
+                android:value="false" />
+        </service>
+    </application>
+
+</manifest>

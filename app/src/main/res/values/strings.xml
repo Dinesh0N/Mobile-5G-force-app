@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">5G Force</string>
+    <string name="app_tagline">Instant Android Radio Info &amp; NR Network Selector</string>
+
+    <!-- Quick Settings Tile -->
+    <string name="tile_label_5g_force">5G Force</string>
+    <string name="tile_subtitle_ready">NR / LTE Radio Info</string>
+    <string name="tile_subtitle_5g_active">5G Active · Radio Info</string>
+    <string name="tile_subtitle_cellular">Cellular · Radio Info</string>
+
+    <!-- Navigation -->
+    <string name="nav_console">Console</string>
+    <string name="nav_modes">Modes &amp; Targets</string>
+
+    <!-- Hero Console -->
+    <string name="hero_badge_ready">RADIO INFO BRIDGE</string>
+    <string name="hero_title">Force 5G NR Mode</string>
+    <string name="hero_description">Jump directly into Android\'s hidden Phone Information menu to lock NR Only or NR/LTE without dialing service codes.</string>
+    <string name="action_open_radio_info">Open Radio Info</string>
+    <string name="action_add_qs_tile">Add Quick Settings Tile</string>
+    <string name="action_tile_added">Tile Added to Shade</string>
+    <string name="action_how_to_add_tile">How to Add Tile</string>
+
+    <!-- Quick Settings Tile Preview Card -->
+    <string name="section_qs_tile">Quick Settings Tile</string>
+    <string name="qs_tile_status_added">Active in Shade</string>
+    <string name="qs_tile_status_not_added">Not Added Yet</string>
+    <string name="qs_tile_preview_hint">Tap the preview tile or your Android Quick Settings shade to execute Radio Info immediately. Long-press the tile in the shade to return here.</string>
+    <string name="qs_tile_manual_steps_title">Add \'5G Force\' Manually</string>
+    <string name="qs_tile_manual_steps_body">1. Swipe down twice from the top of your screen to expand Quick Settings.\n2. Tap the pencil (Edit) icon.\n3. Drag the \"5G Force\" tile into your active panel.</string>
+    <string name="qs_tile_request_added">\'5G Force\' tile added to Quick Settings.</string>
+    <string name="qs_tile_request_already_added">\'5G Force\' tile is already in your Quick Settings.</string>
+    <string name="qs_tile_request_declined">Tile request dismissed. You can add it anytime.</string>
+
+    <!-- Live Diagnostics -->
+    <string name="section_live_diagnostics">Device Radio Diagnostics</string>
+    <string name="diag_transport_label">Active Transport</string>
+    <string name="diag_carrier_label">Carrier / SIM</string>
+    <string name="diag_radio_type_label">Radio Generation</string>
+    <string name="diag_bandwidth_label">Est. Link Speed</string>
+    <string name="diag_intent_probe_label">System Intent Status</string>
+    <string name="diag_enable_radio_telemetry">Inspect Live 5G Band</string>
+    <string name="diag_refresh">Refresh</string>
+    <string name="diag_permission_rationale">Grant optional Phone State access to read the live cellular generation (5G NR SA, 5G NR NSA, or LTE). Radio Info launching works without this permission.</string>
+    <string name="diag_radio_permission_needed">Tap \"Inspect Live 5G Band\"</string>
+    <string name="diag_no_carrier">No SIM / Offline</string>
+    <string name="diag_intent_ready">Available</string>
+    <string name="diag_intent_restricted">Blocked or Unavailable</string>
+
+    <!-- Network Modes Guide -->
+    <string name="section_modes_guide">Radio Info Selection Guide</string>
+    <string name="modes_guide_subtitle">Inside Phone Information, scroll to \"Set Preferred Network Type\" and select the mode that fits your coverage.</string>
+    <string name="mode_nr_only_code">NR only</string>
+    <string name="mode_nr_only_title">Pure 5G Standalone Lock</string>
+    <string name="mode_nr_only_badge">5G SA</string>
+    <string name="mode_nr_only_desc">Forces the modem exclusively onto 5G New Radio (NR) towers and prevents fallback to 4G LTE. Best in strong 5G SA zones. Note: voice calls require carrier VoNR support.</string>
+
+    <string name="mode_nr_lte_code">NR/LTE</string>
+    <string name="mode_nr_lte_title">5G + 4G Balanced Lock</string>
+    <string name="mode_nr_lte_badge">Recommended</string>
+    <string name="mode_nr_lte_desc">Prioritizes 5G NR (both Standalone and Non-Standalone) while keeping 4G LTE available for anchor bands and VoLTE voice calls. Eliminates slow 3G/2G drops.</string>
+
+    <string name="mode_lte_only_code">LTE only</string>
+    <string name="mode_lte_title">4G LTE Only Lock</string>
+    <string name="mode_lte_only_badge">Battery Saver</string>
+    <string name="mode_lte_only_desc">Locks onto 4G LTE to stabilize connection and reduce modem power drain in areas with weak or fringe 5G signal.</string>
+
+    <string name="mode_auto_code">NR/LTE/GSM/WCDMA</string>
+    <string name="mode_auto_title">Carrier Automatic Default</string>
+    <string name="mode_auto_badge">Restore</string>
+    <string name="mode_auto_desc">Restores full multi-generation fallback across 5G, 4G, 3G, and 2G when traveling or roaming outside LTE/5G coverage.</string>
+
+    <!-- Target Intent Configuration -->
+    <string name="section_target_config">System Intent Target</string>
+    <string name="target_config_subtitle">Choose which Android system activity executes when tapping \'5G Force\'.</string>
+    <string name="target_auto_title">Auto-Detect (Recommended)</string>
+    <string name="target_auto_desc">Automatically resolves com.android.phone.settings.RadioInfo on Android 11+ and falls back to legacy RadioInfo or TestingSettings.</string>
+    <string name="target_phone_radio_title">Android 11+ Radio Info</string>
+    <string name="target_settings_radio_title">Legacy Settings Radio Info</string>
+    <string name="target_testing_settings_title">Android Testing Menu</string>
+
+    <!-- Fallback & OEM Tools -->
+    <string name="section_oem_fallbacks">OEM Fallback Tools</string>
+    <string name="oem_fallbacks_desc">Some device manufacturers restrict direct third-party launches of Phone Information. Use these zero-permission fallbacks if blocked.</string>
+    <string name="action_dial_code">Open Dialer (*#*#4636#*#*)</string>
+    <string name="action_copy_code">Copy *#*#4636#*#*</string>
+    <string name="action_mobile_network_settings">Mobile Network Settings</string>
+    <string name="snackbar_code_copied">Copied *#*#4636#*#* to clipboard</string>
+    <string name="snackbar_launched_target">Opened %1$s</string>
+    <string name="fallback_dialog_title">System Blocked Direct Launch</string>
+    <string name="fallback_dialog_body">This device\'s firmware restricted launching %1$s directly. You can open Android\'s Testing menu via the phone dialer (*#*#4636#*#*) or jump to Mobile Network Settings.</string>
+    <string name="action_dismiss">Dismiss</string>
+
+    <!-- Content Descriptions -->
+    <string name="cd_hero_banner">Radio frequency spectrum waveform visualization</string>
+    <string name="cd_tile_icon">5G Force signal icon</string>
+    <string name="cd_launch_radio">Launch Android Radio Info</string>
+    <string name="cd_refresh_diagnostics">Refresh network diagnostics</string>
+    <string name="cd_expand_mode">Toggle mode details</string>
+</resources>
