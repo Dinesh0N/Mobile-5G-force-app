@@ -65,4 +65,26 @@ class RadioInfoLauncherTest {
         }
         assertEquals(RadioInfoTarget.AUTO, RadioInfoTarget.fromStorageKey("unknown_key"))
     }
+
+    @Test
+    fun hotspotInterfaceDetection_matchesTetheringInterfacesOnly() {
+        org.junit.Assert.assertTrue(
+            com.example.radio.HotspotSafeNetworkRefresher.isHotspotInterfaceName("ap0")
+        )
+        org.junit.Assert.assertTrue(
+            com.example.radio.HotspotSafeNetworkRefresher.isHotspotInterfaceName("swlan0")
+        )
+        org.junit.Assert.assertTrue(
+            com.example.radio.HotspotSafeNetworkRefresher.isHotspotInterfaceName("wlan1")
+        )
+        org.junit.Assert.assertTrue(
+            com.example.radio.HotspotSafeNetworkRefresher.isHotspotInterfaceName("rndis0")
+        )
+        org.junit.Assert.assertFalse(
+            com.example.radio.HotspotSafeNetworkRefresher.isHotspotInterfaceName("wlan0")
+        )
+        org.junit.Assert.assertFalse(
+            com.example.radio.HotspotSafeNetworkRefresher.isHotspotInterfaceName("rmnet_data0")
+        )
+    }
 }

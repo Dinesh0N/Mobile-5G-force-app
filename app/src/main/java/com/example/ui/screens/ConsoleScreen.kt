@@ -69,6 +69,7 @@ import com.example.R
 import com.example.radio.NetworkDiagnosticsSnapshot
 import com.example.radio.RadioInfoTarget
 import com.example.ui.FiveGForceUiState
+import com.example.ui.components.HotspotRefreshCard
 import com.example.ui.theme.HeroScrimDeep
 import com.example.ui.theme.HeroTextPrimary
 import com.example.ui.theme.HeroTextSecondary
@@ -82,6 +83,9 @@ fun ConsoleScreen(
     uiState: FiveGForceUiState,
     onLaunchRadioInfo: () -> Unit,
     onAddQuickSettingsTile: () -> Unit,
+    onRefreshNetworkHotspotSafe: () -> Unit,
+    onToggleKeepalive: (Boolean) -> Unit,
+    onAddRefreshTile: () -> Unit,
     onRefreshDiagnostics: () -> Unit,
     onRequestPhoneStatePermission: () -> Unit,
     onOpenModesTab: () -> Unit,
@@ -97,6 +101,20 @@ fun ConsoleScreen(
                 uiState = uiState,
                 onLaunchRadioInfo = onLaunchRadioInfo,
                 onAddQuickSettingsTile = onAddQuickSettingsTile
+            )
+        }
+
+        item(key = "hotspot_refresh_card") {
+            HotspotRefreshCard(
+                hotspotStatus = uiState.diagnostics.hotspotStatus,
+                refreshReport = uiState.refreshReport,
+                isRefreshing = uiState.isRefreshingNetwork,
+                keepaliveEnabled = uiState.keepaliveEnabled,
+                supportsOneTapTileAdd = uiState.supportsOneTapTileAdd,
+                onRefreshNetwork = onRefreshNetworkHotspotSafe,
+                onToggleKeepalive = onToggleKeepalive,
+                onDeepModemReset = onLaunchRadioInfo,
+                onAddRefreshTile = onAddRefreshTile
             )
         }
 

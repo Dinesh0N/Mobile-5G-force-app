@@ -27,6 +27,35 @@ object TileRequestHelper {
         context: Context,
         onOutcome: (TileAddOutcome) -> Unit
     ) {
+        requestServiceTile(
+            context = context,
+            serviceClass = FiveGForceTileService::class.java,
+            labelRes = R.string.tile_label_5g_force,
+            iconRes = R.drawable.ic_tile_5g,
+            onOutcome = onOutcome
+        )
+    }
+
+    fun requestAddRefreshTile(
+        context: Context,
+        onOutcome: (TileAddOutcome) -> Unit
+    ) {
+        requestServiceTile(
+            context = context,
+            serviceClass = NetworkRefreshTileService::class.java,
+            labelRes = R.string.tile_label_net_refresh,
+            iconRes = R.drawable.ic_tile_refresh_net,
+            onOutcome = onOutcome
+        )
+    }
+
+    private fun requestServiceTile(
+        context: Context,
+        serviceClass: Class<*>,
+        labelRes: Int,
+        iconRes: Int,
+        onOutcome: (TileAddOutcome) -> Unit
+    ) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
             onOutcome(TileAddOutcome.UNSUPPORTED_API)
             return
@@ -38,9 +67,9 @@ object TileRequestHelper {
             return
         }
 
-        val componentName = ComponentName(context, FiveGForceTileService::class.java)
-        val label = context.getString(R.string.tile_label_5g_force)
-        val icon = Icon.createWithResource(context, R.drawable.ic_tile_5g)
+        val componentName = ComponentName(context, serviceClass)
+        val label = context.getString(labelRes)
+        val icon = Icon.createWithResource(context, iconRes)
 
         statusBarManager.requestAddTileService(
             componentName,

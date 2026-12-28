@@ -2,8 +2,10 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
-    <!-- Install-time permission for reading live network transport & bandwidth telemetry -->
+    <!-- Install-time permissions for live telemetry & hotspot-safe cellular route refresh -->
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.CHANGE_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.INTERNET" />
     <!-- Optional runtime permission for live TelephonyManager 5G NR / LTE generation inspection -->
     <uses-permission android:name="android.permission.READ_PHONE_STATE" />
 
@@ -58,6 +60,21 @@
             android:exported="true"
             android:icon="@drawable/ic_tile_5g"
             android:label="@string/tile_label_5g_force"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.service.quicksettings.TOGGLEABLE_TILE"
+                android:value="false" />
+        </service>
+
+        <!-- Companion Quick Settings Tile for Hotspot-Safe Network Refresh -->
+        <service
+            android:name=".tile.NetworkRefreshTileService"
+            android:exported="true"
+            android:icon="@drawable/ic_tile_refresh_net"
+            android:label="@string/tile_label_net_refresh"
             android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
             <intent-filter>
                 <action android:name="android.service.quicksettings.action.QS_TILE" />

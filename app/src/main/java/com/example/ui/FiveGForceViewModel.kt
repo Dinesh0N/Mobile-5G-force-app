@@ -7,13 +7,18 @@ import androidx.lifecycle.viewModelScope
 import com.example.R
 import com.example.data.FiveGPreferences
 import com.example.data.QuickSyncPreferences
+import com.example.radio.HotspotSafeNetworkRefresher
 import com.example.radio.NetworkDiagnosticsProvider
 import com.example.radio.NetworkDiagnosticsSnapshot
+import com.example.radio.NetworkRefreshReport
 import com.example.radio.RadioInfoLaunchResult
 import com.example.radio.RadioInfoLauncher
 import com.example.radio.RadioInfoTarget
+import com.example.radio.RefreshPhase
 import com.example.tile.TileAddOutcome
 import com.example.tile.TileRequestHelper
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
@@ -39,7 +44,10 @@ data class FiveGForceUiState(
     val diagnostics: NetworkDiagnosticsSnapshot = NetworkDiagnosticsSnapshot(),
     val supportsOneTapTileAdd: Boolean = TileRequestHelper.supportsOneTapAdd,
     val showManualTileGuide: Boolean = false,
-    val fallbackDialog: FallbackDialogState? = null
+    val fallbackDialog: FallbackDialogState? = null,
+    val isRefreshingNetwork: Boolean = false,
+    val refreshReport: NetworkRefreshReport = NetworkRefreshReport(),
+    val keepaliveEnabled: Boolean = false
 )
 
 class FiveGForceViewModel(application: Application) : AndroidViewModel(application) {
@@ -53,6 +61,9 @@ class FiveGForceViewModel(application: Application) : AndroidViewModel(applicati
 
     private val _snackbarMessages = MutableSharedFlow<String>(extraBufferCapacity = 4)
     val snackbarMessages: SharedFlow<String> = _snackbarMessages.asSharedFlow()
+
+    private var refreshJob: Job? = null
+    private var keepaliveJob: Job? = null
 
     init {
         observePreferences()
@@ -182,7 +193,90 @@ class FiveGForceViewModel(application: Application) : AndroidViewModel(applicati
         RadioInfoLauncher.openMobileNetworkSettings(activityContext)
     }
 
+    fun refreshNetworkHotspotSafe(silent: Boolean = false) {
+        if (refreshJob?.isActive == true) return
+        refreshJob = viewModelScope.launch {
+            _uiState.update {
+                it.copy(
+                    isRefreshingNetwork = true,
+                    refreshReport = it.refreshReport.copy(phase = RefreshPhase.REQUESTING_CELLULAR)
+                )
+            }
+
+            val report = HotspotSafeNetworkRefresher.refreshCellularRoute(
+                context = getApplication(),
+                onPhaseChanged = { phase ->
+                    _uiState.update { state ->
+                        state.copy(
+                            refreshReport = state.refreshReport.copy(phase = phase)
+                        )
+                    }
+                }
+            )
+
+            val freshDiagnostics = NetworkDiagnosticsProvider.captureSnapshot(getApplication())
+            _uiState.update {
+                it.copy(
+                    isRefreshingNetwork = false,
+                    refreshReport = report,
+                    diagnostics = freshDiagnostics
+                )
+            }
+
+            if (!silent && report.message.isNotBlank()) {
+                _snackbarMessages.tryEmit(report.message)
+            }
+        }
+    }
+
+    fun setKeepaliveEnabled(enabled: Boolean) {
+        _uiState.update { it.copy(keepaliveEnabled = enabled) }
+        keepaliveJob?.cancel()
+        keepaliveJob = null
+        if (enabled) {
+            keepaliveJob = viewModelScope.launch {
+                while (true) {
+                    refreshNetworkHotspotSafe(silent = true)
+                    delay(KEEPALIVE_INTERVAL_MS)
+                }
+            }
+        }
+    }
+
+    fun requestAddRefreshQuickSettingsTile(activityContext: Context) {
+        if (!TileRequestHelper.supportsOneTapAdd) {
+            _uiState.update { it.copy(showManualTileGuide = true) }
+            return
+        }
+        TileRequestHelper.requestAddRefreshTile(activityContext) { outcome ->
+            when (outcome) {
+                TileAddOutcome.ADDED -> {
+                    _snackbarMessages.tryEmit(
+                        activityContext.getString(R.string.qs_refresh_tile_added)
+                    )
+                }
+                TileAddOutcome.ALREADY_ADDED -> {
+                    _snackbarMessages.tryEmit(
+                        activityContext.getString(R.string.qs_refresh_tile_already_added)
+                    )
+                }
+                TileAddOutcome.DECLINED -> {
+                    _snackbarMessages.tryEmit(
+                        activityContext.getString(R.string.qs_tile_request_declined)
+                    )
+                }
+                TileAddOutcome.UNSUPPORTED_API -> {
+                    _uiState.update { it.copy(showManualTileGuide = true) }
+                }
+            }
+        }
+    }
+
     fun emitSnackbar(message: String) {
         _snackbarMessages.tryEmit(message)
+    }
+
+    companion object {
+        private const val KEEPALIVE_INTERVAL_MS = 30_000L
     }
 }

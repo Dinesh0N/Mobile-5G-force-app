@@ -92,10 +92,36 @@
     <string name="fallback_dialog_body">This device\'s firmware restricted launching %1$s directly. You can open Android\'s Testing menu via the phone dialer (*#*#4636#*#*) or jump to Mobile Network Settings.</string>
     <string name="action_dismiss">Dismiss</string>
 
+    <!-- Hotspot-Safe Network Refresh -->
+    <string name="section_hotspot_refresh">Hotspot-Safe Network Refresh</string>
+    <string name="hotspot_status_active">Hotspot Active · Protected</string>
+    <string name="hotspot_status_standby">Hotspot-Safe Ready</string>
+    <string name="hotspot_refresh_desc">Re-requests and re-validates your cellular data route without enabling Airplane Mode—so your Wi-Fi Hotspot stays ON and connected devices never get cut off.</string>
+    <string name="action_refresh_network_now">Refresh Network (Keep Hotspot On)</string>
+    <string name="action_refreshing_network">Refreshing Cellular Route…</string>
+    <string name="action_deep_modem_reset">Deep Modem Reset (Radio Info)</string>
+    <string name="action_add_refresh_tile">Add \'Net Refresh\' Tile</string>
+    <string name="hotspot_phase_requesting">Requesting active cellular route…</string>
+    <string name="hotspot_phase_revalidating">Re-validating Android cellular link…</string>
+    <string name="hotspot_phase_verifying">Testing DNS &amp; packet round-trip…</string>
+    <string name="hotspot_keepalive_title">Foreground Keepalive Ping</string>
+    <string name="hotspot_keepalive_desc">Refreshes cellular reachability every 30s while open to stop idle carrier stalls during tethering.</string>
+    <string name="hotspot_deep_reset_tip">If the carrier tower is stuck, open Radio Info and toggle \"Mobile Radio Power\" off &amp; on—this resets cellular data without turning off your Hotspot.</string>
+    <string name="tile_label_net_refresh">Net Refresh</string>
+    <string name="tile_refresh_subtitle_ready">Keep Hotspot ON</string>
+    <string name="tile_refresh_subtitle_hotspot_on">Hotspot ON · Tap</string>
+    <string name="tile_refresh_subtitle_running">Refreshing…</string>
+    <string name="tile_refresh_subtitle_ok">Live · %1$s</string>
+    <string name="tile_refresh_subtitle_ok_hotspot">Hotspot OK · %1$s</string>
+    <string name="tile_refresh_subtitle_stalled">Stalled · Retry</string>
+    <string name="qs_refresh_tile_added">\'Net Refresh\' tile added to Quick Settings.</string>
+    <string name="qs_refresh_tile_already_added">\'Net Refresh\' tile is already in Quick Settings.</string>
+
     <!-- Content Descriptions -->
     <string name="cd_hero_banner">Radio frequency spectrum waveform visualization</string>
     <string name="cd_tile_icon">5G Force signal icon</string>
     <string name="cd_launch_radio">Launch Android Radio Info</string>
     <string name="cd_refresh_diagnostics">Refresh network diagnostics</string>
     <string name="cd_expand_mode">Toggle mode details</string>
+    <string name="cd_hotspot_refresh">Refresh cellular internet without disconnecting hotspot</string>
 </resources>

@@ -237,6 +237,9 @@ fun FiveGForceApp(
                             uiState = uiState,
                             onLaunchRadioInfo = { viewModel.launchRadioInfo(context) },
                             onAddQuickSettingsTile = { viewModel.requestAddQuickSettingsTile(context) },
+                            onRefreshNetworkHotspotSafe = { viewModel.refreshNetworkHotspotSafe() },
+                            onToggleKeepalive = viewModel::setKeepaliveEnabled,
+                            onAddRefreshTile = { viewModel.requestAddRefreshQuickSettingsTile(context) },
                             onRefreshDiagnostics = { viewModel.refreshDiagnostics() },
                             onRequestPhoneStatePermission = {
                                 phoneStateLauncher.launch(Manifest.permission.READ_PHONE_STATE)

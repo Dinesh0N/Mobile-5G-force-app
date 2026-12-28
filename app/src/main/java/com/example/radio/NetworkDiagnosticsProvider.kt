@@ -26,6 +26,7 @@ data class NetworkDiagnosticsSnapshot(
     val isFiveGDetected: Boolean = false,
     val hasPhoneStatePermission: Boolean = false,
     val deviceSummary: String = "",
+    val hotspotStatus: HotspotStatus = HotspotStatus(),
     val targetProbes: List<TargetProbeResult> = emptyList()
 ) {
     val hasAnyResolvableTarget: Boolean
@@ -102,6 +103,7 @@ object NetworkDiagnosticsProvider {
             isFiveGDetected = isFiveG,
             hasPhoneStatePermission = hasPhoneState,
             deviceSummary = deviceSummary,
+            hotspotStatus = HotspotSafeNetworkRefresher.detectHotspotStatus(),
             targetProbes = RadioInfoLauncher.probeTargets(appContext)
         )
     }

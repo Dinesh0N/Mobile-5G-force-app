@@ -7,9 +7,13 @@ plugins {
   alias(libs.plugins.google.services) apply false
 }
 
-tasks.register<Copy>("exportRootApk") {
+tasks.register("exportRootApk") {
   dependsOn(":app:assembleDebug")
-  from(layout.projectDirectory.file("app/build/outputs/apk/debug/app-debug.apk"))
-  into(layout.projectDirectory)
-  rename { "app.apk" }
+  val srcApk = layout.projectDirectory.file("app/build/outputs/apk/debug/app-debug.apk")
+  val destApk = layout.projectDirectory.file("app.apk")
+  inputs.file(srcApk)
+  outputs.file(destApk)
+  doLast {
+    srcApk.asFile.copyTo(destApk.asFile, overwrite = true)
+  }
 }
