@@ -70,6 +70,7 @@ import com.example.radio.NetworkDiagnosticsSnapshot
 import com.example.radio.RadioInfoTarget
 import com.example.ui.FiveGForceUiState
 import com.example.ui.components.HotspotRefreshCard
+import com.example.ui.components.SignalAndTrafficCard
 import com.example.ui.theme.HeroScrimDeep
 import com.example.ui.theme.HeroTextPrimary
 import com.example.ui.theme.HeroTextSecondary
@@ -88,6 +89,7 @@ fun ConsoleScreen(
     onAddRefreshTile: () -> Unit,
     onRefreshDiagnostics: () -> Unit,
     onRequestPhoneStatePermission: () -> Unit,
+    onOpenSpeedTestTab: () -> Unit,
     onOpenModesTab: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -115,6 +117,14 @@ fun ConsoleScreen(
                 onToggleKeepalive = onToggleKeepalive,
                 onDeepModemReset = onLaunchRadioInfo,
                 onAddRefreshTile = onAddRefreshTile
+            )
+        }
+
+        item(key = "signal_traffic_card") {
+            SignalAndTrafficCard(
+                signal = uiState.diagnostics.signalTelemetry,
+                traffic = uiState.liveTrafficRate,
+                onOpenSpeedTest = onOpenSpeedTestTab
             )
         }
 

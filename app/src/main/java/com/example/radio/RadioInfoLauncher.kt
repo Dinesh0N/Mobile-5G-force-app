@@ -7,6 +7,7 @@ import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.provider.Settings
+import androidx.core.net.toUri
 
 /**
  * Resolves and executes Android's hidden Radio Info system intents (such as
@@ -105,7 +106,7 @@ object RadioInfoLauncher {
      */
     fun openTestingDialer(context: Context): Boolean {
         val dialIntent = Intent(Intent.ACTION_DIAL).apply {
-            data = Uri.parse("tel:${Uri.encode(TESTING_DIAL_CODE)}")
+            data = "tel:${Uri.encode(TESTING_DIAL_CODE)}".toUri()
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         }
         return runCatching {

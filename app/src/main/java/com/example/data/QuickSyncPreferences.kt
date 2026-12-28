@@ -9,6 +9,7 @@ import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import com.example.radio.RadioInfoTarget
+import com.example.radio.SpeedTestRecord
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -24,7 +25,8 @@ data class FiveGPreferences(
     val preferredTarget: RadioInfoTarget = RadioInfoTarget.AUTO,
     val tileAdded: Boolean = false,
     val lastLaunchedTarget: RadioInfoTarget? = null,
-    val lastLaunchTimestampMs: Long = 0L
+    val lastLaunchTimestampMs: Long = 0L,
+    val speedHistory: List<SpeedTestRecord> = emptyList()
 )
 
 /**
@@ -44,6 +46,9 @@ object QuickSyncPreferences {
     private val DS_TILE_ADDED = booleanPreferencesKey(KEY_TILE_ADDED_BOOL)
     private val DS_LAST_TARGET = stringPreferencesKey(KEY_LAST_TARGET_STR)
     private val DS_LAST_TIMESTAMP = longPreferencesKey(KEY_LAST_TIMESTAMP_LONG)
+    private val DS_SPEED_HISTORY = stringPreferencesKey("speed_history_v1")
+
+    private const val MAX_HISTORY_ITEMS = 10
 
     private val ioScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
@@ -65,7 +70,8 @@ object QuickSyncPreferences {
                 preferredTarget = target,
                 tileAdded = tileAdded,
                 lastLaunchedTarget = lastTarget,
-                lastLaunchTimestampMs = lastTs
+                lastLaunchTimestampMs = lastTs,
+                speedHistory = decodeHistory(prefs[DS_SPEED_HISTORY])
             )
         }
     }
@@ -110,6 +116,54 @@ object QuickSyncPreferences {
                 prefs[DS_LAST_TIMESTAMP] = now
             }
         }
+    }
+
+    suspend fun saveSpeedTestRecord(context: Context, record: SpeedTestRecord) {
+        val appContext = context.applicationContext
+        appContext.fiveGDataStore.edit { prefs ->
+            val current = decodeHistory(prefs[DS_SPEED_HISTORY])
+            val updated = (listOf(record) + current).take(MAX_HISTORY_ITEMS)
+            prefs[DS_SPEED_HISTORY] = encodeHistory(updated)
+        }
+    }
+
+    suspend fun clearSpeedTestHistory(context: Context) {
+        val appContext = context.applicationContext
+        appContext.fiveGDataStore.edit { prefs ->
+            prefs.remove(DS_SPEED_HISTORY)
+        }
+    }
+
+    private fun encodeHistory(records: List<SpeedTestRecord>): String {
+        return records.joinToString("\n") { r ->
+            val safeNet = r.networkLabel.replace("|", " ").replace("\n", " ")
+            val safeCarrier = (r.carrierName ?: "").replace("|", " ").replace("\n", " ")
+            "${r.timestampMs}|${r.downloadMbps}|${r.uploadMbps}|${r.pingMs}|${r.jitterMs}|$safeNet|$safeCarrier"
+        }
+    }
+
+    private fun decodeHistory(raw: String?): List<SpeedTestRecord> {
+        if (raw.isNullOrBlank()) return emptyList()
+        return raw.lineSequence().mapNotNull { line ->
+            val parts = line.split("|")
+            if (parts.size < 6) return@mapNotNull null
+            val ts = parts[0].toLongOrNull() ?: return@mapNotNull null
+            val down = parts[1].toDoubleOrNull() ?: return@mapNotNull null
+            val up = parts[2].toDoubleOrNull() ?: return@mapNotNull null
+            val ping = parts[3].toIntOrNull() ?: return@mapNotNull null
+            val jitter = parts[4].toIntOrNull() ?: 0
+            val net = parts[5]
+            val carrier = parts.getOrNull(6)?.takeIf { it.isNotBlank() }
+            SpeedTestRecord(
+                timestampMs = ts,
+                downloadMbps = down,
+                uploadMbps = up,
+                pingMs = ping,
+                jitterMs = jitter,
+                networkLabel = net,
+                carrierName = carrier
+            )
+        }.toList()
     }
 
     private fun fastPrefs(context: Context) =

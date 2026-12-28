@@ -1,5 +1,6 @@
 package com.example.radio
 
+import android.annotation.SuppressLint
 import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -11,6 +12,7 @@ import com.example.data.QuickSyncPreferences
  * Immediately executes the system Radio Info intent (com.android.phone.settings.RadioInfo)
  * within the foreground launch window and gracefully opens the fallback guide if blocked by OEM.
  */
+@SuppressLint("CustomSplashScreen")
 class RadioInfoLaunchActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {

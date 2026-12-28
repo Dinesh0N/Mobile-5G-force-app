@@ -22,11 +22,15 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.RocketLaunch
+import androidx.compose.material.icons.outlined.Speed
 import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material.icons.rounded.Bolt
 import androidx.compose.material.icons.rounded.Dialpad
+import androidx.compose.material.icons.rounded.RocketLaunch
 import androidx.compose.material.icons.rounded.Sensors
 import androidx.compose.material.icons.rounded.SettingsCell
+import androidx.compose.material.icons.rounded.Speed
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -59,8 +63,10 @@ import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.R
 import com.example.radio.RadioInfoLauncher
+import com.example.ui.screens.BoosterScreen
 import com.example.ui.screens.ConsoleScreen
 import com.example.ui.screens.ModesAndTargetsScreen
+import com.example.ui.screens.SpeedTestScreen
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -70,14 +76,24 @@ fun FiveGForceApp(
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val snackbarHostState = remember { SnackbarHostState() }
+    val permissionRationale = stringResource(R.string.diag_permission_rationale)
+    val codeCopiedMessage = stringResource(R.string.snackbar_code_copied)
 
     val phoneStateLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestPermission()
     ) { granted ->
         viewModel.refreshDiagnostics()
         if (!granted) {
-            viewModel.emitSnackbar(context.getString(R.string.diag_permission_rationale))
+            viewModel.emitSnackbar(permissionRationale)
         }
+    }
+
+    LifecycleEventEffect(Lifecycle.Event.ON_START) {
+        viewModel.setForegroundActive(true)
+    }
+
+    LifecycleEventEffect(Lifecycle.Event.ON_STOP) {
+        viewModel.setForegroundActive(false)
     }
 
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
@@ -100,7 +116,7 @@ fun FiveGForceApp(
         clipboard?.setPrimaryClip(
             ClipData.newPlainText("Radio Info Code", RadioInfoLauncher.TESTING_DIAL_CODE)
         )
-        viewModel.emitSnackbar(context.getString(R.string.snackbar_code_copied))
+        viewModel.emitSnackbar(codeCopiedMessage)
     }
 
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
@@ -164,6 +180,38 @@ fun FiveGForceApp(
                             label = { Text(stringResource(R.string.nav_console)) }
                         )
                         NavigationBarItem(
+                            selected = uiState.currentDestination == AppDestination.SPEED_TEST,
+                            onClick = { viewModel.selectDestination(AppDestination.SPEED_TEST) },
+                            modifier = Modifier.testTag("nav_tab_speed_test"),
+                            icon = {
+                                Icon(
+                                    imageVector = if (uiState.currentDestination == AppDestination.SPEED_TEST) {
+                                        Icons.Rounded.Speed
+                                    } else {
+                                        Icons.Outlined.Speed
+                                    },
+                                    contentDescription = stringResource(R.string.nav_speed_test)
+                                )
+                            },
+                            label = { Text(stringResource(R.string.nav_speed_test)) }
+                        )
+                        NavigationBarItem(
+                            selected = uiState.currentDestination == AppDestination.BOOSTER,
+                            onClick = { viewModel.selectDestination(AppDestination.BOOSTER) },
+                            modifier = Modifier.testTag("nav_tab_booster"),
+                            icon = {
+                                Icon(
+                                    imageVector = if (uiState.currentDestination == AppDestination.BOOSTER) {
+                                        Icons.Rounded.RocketLaunch
+                                    } else {
+                                        Icons.Outlined.RocketLaunch
+                                    },
+                                    contentDescription = stringResource(R.string.nav_booster)
+                                )
+                            },
+                            label = { Text(stringResource(R.string.nav_booster)) }
+                        )
+                        NavigationBarItem(
                             selected = uiState.currentDestination == AppDestination.MODES,
                             onClick = { viewModel.selectDestination(AppDestination.MODES) },
                             modifier = Modifier.testTag("nav_tab_modes"),
@@ -206,6 +254,38 @@ fun FiveGForceApp(
                             label = { Text(stringResource(R.string.nav_console)) }
                         )
                         NavigationRailItem(
+                            selected = uiState.currentDestination == AppDestination.SPEED_TEST,
+                            onClick = { viewModel.selectDestination(AppDestination.SPEED_TEST) },
+                            modifier = Modifier.testTag("rail_tab_speed_test"),
+                            icon = {
+                                Icon(
+                                    imageVector = if (uiState.currentDestination == AppDestination.SPEED_TEST) {
+                                        Icons.Rounded.Speed
+                                    } else {
+                                        Icons.Outlined.Speed
+                                    },
+                                    contentDescription = stringResource(R.string.nav_speed_test)
+                                )
+                            },
+                            label = { Text(stringResource(R.string.nav_speed_test)) }
+                        )
+                        NavigationRailItem(
+                            selected = uiState.currentDestination == AppDestination.BOOSTER,
+                            onClick = { viewModel.selectDestination(AppDestination.BOOSTER) },
+                            modifier = Modifier.testTag("rail_tab_booster"),
+                            icon = {
+                                Icon(
+                                    imageVector = if (uiState.currentDestination == AppDestination.BOOSTER) {
+                                        Icons.Rounded.RocketLaunch
+                                    } else {
+                                        Icons.Outlined.RocketLaunch
+                                    },
+                                    contentDescription = stringResource(R.string.nav_booster)
+                                )
+                            },
+                            label = { Text(stringResource(R.string.nav_booster)) }
+                        )
+                        NavigationRailItem(
                             selected = uiState.currentDestination == AppDestination.MODES,
                             onClick = { viewModel.selectDestination(AppDestination.MODES) },
                             modifier = Modifier.testTag("rail_tab_modes"),
@@ -244,13 +324,32 @@ fun FiveGForceApp(
                             onRequestPhoneStatePermission = {
                                 phoneStateLauncher.launch(Manifest.permission.READ_PHONE_STATE)
                             },
+                            onOpenSpeedTestTab = { viewModel.selectDestination(AppDestination.SPEED_TEST) },
                             onOpenModesTab = { viewModel.selectDestination(AppDestination.MODES) },
+                            modifier = contentModifier
+                        )
+                        AppDestination.SPEED_TEST -> SpeedTestScreen(
+                            uiState = uiState,
+                            onStartOrStopTest = viewModel::startOrStopSpeedTest,
+                            onSelectPayload = viewModel::selectSpeedPayload,
+                            onClearHistory = viewModel::clearSpeedHistory,
+                            modifier = contentModifier
+                        )
+                        AppDestination.BOOSTER -> BoosterScreen(
+                            uiState = uiState,
+                            onRunAllAutoBoosters = { viewModel.runAllAutoBoosters(context) },
+                            onRunSingleBooster = { id -> viewModel.runSingleBooster(context, id) },
                             modifier = contentModifier
                         )
                         AppDestination.MODES -> ModesAndTargetsScreen(
                             uiState = uiState,
                             onSelectTarget = viewModel::selectPreferredTarget,
                             onLaunchRadioInfo = { viewModel.launchRadioInfo(context) },
+                            onRunDnsBenchmark = viewModel::runDnsBenchmark,
+                            onOpenApnSettings = { viewModel.openApnSettings(context) },
+                            onOpenHotspotSettings = { viewModel.openHotspotSettings(context) },
+                            onOpenWifiSettings = { viewModel.openWifiSettings(context) },
+                            onOpenWirelessSettings = { viewModel.openWirelessSettings(context) },
                             onOpenDialer = { viewModel.openDialerFallback(context) },
                             onCopyDialCode = copyDialCode,
                             onOpenMobileSettings = { viewModel.openMobileSettingsFallback(context) },

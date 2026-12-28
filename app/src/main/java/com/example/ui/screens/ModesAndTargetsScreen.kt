@@ -49,6 +49,8 @@ import com.example.R
 import com.example.radio.RadioInfoTarget
 import com.example.radio.TargetProbeResult
 import com.example.ui.FiveGForceUiState
+import com.example.ui.components.DnsBenchmarkCard
+import com.example.ui.components.QuickNetworkShortcutsCard
 import com.example.ui.theme.MonoBadgeStyle
 import com.example.ui.theme.MonoCodeStyle
 
@@ -98,6 +100,11 @@ fun ModesAndTargetsScreen(
     uiState: FiveGForceUiState,
     onSelectTarget: (RadioInfoTarget) -> Unit,
     onLaunchRadioInfo: () -> Unit,
+    onRunDnsBenchmark: () -> Unit,
+    onOpenApnSettings: () -> Unit,
+    onOpenHotspotSettings: () -> Unit,
+    onOpenWifiSettings: () -> Unit,
+    onOpenWirelessSettings: () -> Unit,
     onOpenDialer: () -> Unit,
     onCopyDialCode: () -> Unit,
     onOpenMobileSettings: () -> Unit,
@@ -110,6 +117,25 @@ fun ModesAndTargetsScreen(
         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
+        // Section 0: Quick System Network Shortcuts & DNS Benchmarker
+        item(key = "quick_network_shortcuts") {
+            QuickNetworkShortcutsCard(
+                onOpenApn = onOpenApnSettings,
+                onOpenHotspot = onOpenHotspotSettings,
+                onOpenMobileNetwork = onOpenMobileSettings,
+                onOpenWifi = onOpenWifiSettings
+            )
+        }
+
+        item(key = "dns_benchmark_card") {
+            DnsBenchmarkCard(
+                targets = uiState.dnsTargets,
+                isBenchmarking = uiState.isBenchmarkingDns,
+                onRunBenchmark = onRunDnsBenchmark,
+                onOpenPrivateDnsSettings = onOpenWirelessSettings
+            )
+        }
+
         // Section 1: Radio Info Preferred Network Mode Reference
         item(key = "modes_header") {
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {

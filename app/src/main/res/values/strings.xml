@@ -1,17 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">5G Force</string>
-    <string name="app_tagline">Instant Android Radio Info &amp; NR Network Selector</string>
 
     <!-- Quick Settings Tile -->
     <string name="tile_label_5g_force">5G Force</string>
     <string name="tile_subtitle_ready">NR / LTE Radio Info</string>
-    <string name="tile_subtitle_5g_active">5G Active · Radio Info</string>
     <string name="tile_subtitle_cellular">Cellular · Radio Info</string>
 
     <!-- Navigation -->
     <string name="nav_console">Console</string>
-    <string name="nav_modes">Modes &amp; Targets</string>
+    <string name="nav_speed_test">Speed</string>
+    <string name="nav_booster">Boost</string>
+    <string name="nav_modes">Tools</string>
 
     <!-- Hero Console -->
     <string name="hero_badge_ready">RADIO INFO BRIDGE</string>
@@ -41,7 +41,6 @@
     <string name="diag_bandwidth_label">Est. Link Speed</string>
     <string name="diag_intent_probe_label">System Intent Status</string>
     <string name="diag_enable_radio_telemetry">Inspect Live 5G Band</string>
-    <string name="diag_refresh">Refresh</string>
     <string name="diag_permission_rationale">Grant optional Phone State access to read the live cellular generation (5G NR SA, 5G NR NSA, or LTE). Radio Info launching works without this permission.</string>
     <string name="diag_radio_permission_needed">Tap \"Inspect Live 5G Band\"</string>
     <string name="diag_no_carrier">No SIM / Offline</string>
@@ -84,7 +83,6 @@
     <string name="section_oem_fallbacks">OEM Fallback Tools</string>
     <string name="oem_fallbacks_desc">Some device manufacturers restrict direct third-party launches of Phone Information. Use these zero-permission fallbacks if blocked.</string>
     <string name="action_dial_code">Open Dialer (*#*#4636#*#*)</string>
-    <string name="action_copy_code">Copy *#*#4636#*#*</string>
     <string name="action_mobile_network_settings">Mobile Network Settings</string>
     <string name="snackbar_code_copied">Copied *#*#4636#*#* to clipboard</string>
     <string name="snackbar_launched_target">Opened %1$s</string>
@@ -117,6 +115,54 @@
     <string name="qs_refresh_tile_added">\'Net Refresh\' tile added to Quick Settings.</string>
     <string name="qs_refresh_tile_already_added">\'Net Refresh\' tile is already in Quick Settings.</string>
 
+    <!-- Speed Test & Signal Lab -->
+    <string name="speed_title">5G Data Speed Lab</string>
+    <string name="speed_subtitle">Measure real download, upload, ping, and jitter to compare NR Only vs NR/LTE performance.</string>
+    <string name="action_start_speed_test">Start Speed Test</string>
+    <string name="action_stop_speed_test">Stop Test</string>
+    <string name="speed_metric_download">Download</string>
+    <string name="speed_metric_upload">Upload</string>
+    <string name="speed_metric_ping">Ping</string>
+    <string name="speed_metric_jitter">Jitter</string>
+    <string name="speed_waveform_title">Live Throughput Curve</string>
+    <string name="speed_readiness_title">Connection Readiness</string>
+    <string name="speed_ready_4k">4K Stream</string>
+    <string name="speed_ready_gaming">Gaming</string>
+    <string name="speed_ready_calls">HD Calls</string>
+    <string name="speed_ready_hotspot">Hotspot</string>
+    <string name="speed_history_title">Recent Speed Runs</string>
+    <string name="speed_history_empty">Run a speed test to compare 5G NR, NR/LTE, and 4G LTE performance on this device.</string>
+    <string name="speed_history_clear">Clear</string>
+    <string name="speed_history_cleared">Speed test history cleared</string>
+
+    <!-- Live Signal & Traffic Strip -->
+    <string name="section_signal_traffic">Live Signal &amp; Data Flow</string>
+    <string name="signal_strength_label">Cell Signal</string>
+    <string name="traffic_download_label">Live Downlink</string>
+    <string name="traffic_upload_label">Live Uplink</string>
+
+    <!-- DNS Benchmarker & Quick Shortcuts -->
+    <string name="section_dns_benchmark">DNS &amp; Gaming Latency Benchmarker</string>
+    <string name="dns_benchmark_desc">Ping major global DNS resolvers in parallel to find the lowest-latency route for your 5G connection.</string>
+    <string name="action_run_dns_test">Ping All Servers</string>
+    <string name="action_testing_dns">Pinging Servers…</string>
+    <string name="action_private_dns_settings">Network &amp; Private DNS</string>
+    <string name="dns_fastest_badge">FASTEST</string>
+    <string name="section_network_shortcuts">Quick Network Shortcuts</string>
+    <string name="shortcut_apn">APN Settings</string>
+    <string name="shortcut_hotspot">Hotspot &amp; Tether</string>
+    <string name="shortcut_mobile">Mobile Network</string>
+    <string name="shortcut_wifi">Wi-Fi Settings</string>
+
+    <!-- 10-Method Internet Speed Booster Lab -->
+    <string name="booster_title">10-Method Speed Booster</string>
+    <string name="booster_subtitle">Real Android routing, DNS, RRC modem wake, MTU, dual-stack, and system tuning tools—zero fake cleaners.</string>
+    <string name="booster_run_all">Run Smart Auto-Boost (6 Active)</string>
+    <string name="booster_running_all">Running Active Optimizers…</string>
+    <string name="booster_filter_all">All (10)</string>
+    <string name="booster_filter_auto">Auto-Run (6)</string>
+    <string name="booster_filter_system">System Tuning (4)</string>
+
     <!-- Content Descriptions -->
     <string name="cd_hero_banner">Radio frequency spectrum waveform visualization</string>
     <string name="cd_tile_icon">5G Force signal icon</string>
@@ -124,4 +170,5 @@
     <string name="cd_refresh_diagnostics">Refresh network diagnostics</string>
     <string name="cd_expand_mode">Toggle mode details</string>
     <string name="cd_hotspot_refresh">Refresh cellular internet without disconnecting hotspot</string>
+    <string name="cd_speed_gauge">Real-time data throughput radial speedometer</string>
 </resources>
